@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-1040
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.oilsfatsmanufacturing.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-1040")
+  (:iri-base "https://itonami.cloud/ns/oils-fats-manufacturing#")
+
+  (class :oils-fats-manufacturing/ManufacturingBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:oils-fats-manufacturing/DomainGovernedArtifact])
+    (:primary-key :oils-fats-manufacturing/batchId)
+    (:required [:oils-fats-manufacturing/batchId :oils-fats-manufacturing/productType :oils-fats-manufacturing/intakeVolumeLiters :oils-fats-manufacturing/refiningStage :oils-fats-manufacturing/isFoodGrade :oils-fats-manufacturing/intakeId :oils-fats-manufacturing/decisionId])
+    (:invariant "A ManufacturingBatch must have at least one linked RawMaterialIntake and one linked QualityAssay before its refiningStage can advance past '")
+    (:meaning "Ensures every manufacturing batch maintains a complete, immutable chain from raw intake through refining to shipment dispatch."))
+
+  (class :oils-fats-manufacturing/QualityAssay
+    (:extends [:kotoba/Resource])
+    (:implements [:oils-fats-manufacturing/DomainGovernedArtifact])
+    (:primary-key :oils-fats-manufacturing/assayId)
+    (:required [:oils-fats-manufacturing/assayId :oils-fats-manufacturing/ffaPercent :oils-fats-manufacturing/pvValue :oils-fats-manufacturing/moisturePercent :oils-fats-manufacturing/passesThreshold :oils-fats-manufacturing/assayedAt :oils-fats-manufacturing/batchId])
+    (:invariant "Every ManufacturingBatch action (refining stage change, shipment dispatch) must have a corresponding GovernorDecision with approved=true bef")
+    (:meaning "Enforces that no food-safety-critical action proceeds without an independent governor decision recorded in the audit ledger."))
+
+  (class :oils-fats-manufacturing/ExtractionEquipment
+    (:extends [:kotoba/Resource])
+    (:implements [:oils-fats-manufacturing/DomainGovernedArtifact])
+    (:primary-key :oils-fats-manufacturing/equipmentId)
+    (:required [:oils-fats-manufacturing/equipmentId :oils-fats-manufacturing/machineType :oils-fats-manufacturing/roboticsSafetyClass :oils-fats-manufacturing/isOperational :oils-fats-manufacturing/lastMaintenanceAt :oils-fats-manufacturing/batchId])
+    (:invariant "An ExtractionEquipment with roboticsSafetyClass set must not have any direct LLM-initiated control action; all commands route through the ro")
+    (:meaning "Guarantees that physical equipment control is never dispatched directly by the LLM advisor but only through robotics safety classes."))
+
+  (class :oils-fats-manufacturing/ShipmentOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:oils-fats-manufacturing/DomainGovernedArtifact])
+    (:primary-key :oils-fats-manufacturing/orderId)
+    (:required [:oils-fats-manufacturing/orderId :oils-fats-manufacturing/destinationRegion :oils-fats-manufacturing/totalWeightKg :oils-fats-manufacturing/isColdChain :oils-fats-manufacturing/dispatchedAt :oils-fats-manufacturing/batchId])
+    (:invariant "A ManufacturingBatch linked to a ShipmentOrder must have all associated QualityAssays with passesThreshold=true.")
+    (:meaning "Maintains food-safety compliance by blocking batches that fail quality thresholds from reaching shipment."))
+
+  (class :oils-fats-manufacturing/GovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:oils-fats-manufacturing/DomainGovernedArtifact])
+    (:primary-key :oils-fats-manufacturing/decisionId)
+    (:required [:oils-fats-manufacturing/decisionId :oils-fats-manufacturing/actionType :oils-fats-manufacturing/approved :oils-fats-manufacturing/reasonCode :oils-fats-manufacturing/decidedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An audit-ledger entry recording the independent governor's approval or rejection of a manufacturing action."))
+
+  (class :oils-fats-manufacturing/RawMaterialIntake
+    (:extends [:kotoba/Resource])
+    (:implements [:oils-fats-manufacturing/DomainGovernedArtifact])
+    (:primary-key :oils-fats-manufacturing/intakeId)
+    (:required [:oils-fats-manufacturing/intakeId :oils-fats-manufacturing/supplierName :oils-fats-manufacturing/originCountry :oils-fats-manufacturing/weightKg :oils-fats-manufacturing/receivedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A record of raw vegetable or animal feedstock received at the facility for processing."))
+
+  (relation :oils-fats-manufacturing/batchHasAssay
+    (:from :oils-fats-manufacturing/ManufacturingBatch)
+    (:to :oils-fats-manufacturing/QualityAssay)
+    (:foreign-key :oils-fats-manufacturing/batchId))
+
+  (relation :oils-fats-manufacturing/batchUsesEquipment
+    (:from :oils-fats-manufacturing/ManufacturingBatch)
+    (:to :oils-fats-manufacturing/ExtractionEquipment)
+    (:foreign-key :oils-fats-manufacturing/batchId))
+
+  (relation :oils-fats-manufacturing/batchFulfillsOrder
+    (:from :oils-fats-manufacturing/ManufacturingBatch)
+    (:to :oils-fats-manufacturing/ShipmentOrder)
+    (:foreign-key :oils-fats-manufacturing/batchId))
+
+  (relation :oils-fats-manufacturing/intakeFeedsBatch
+    (:from :oils-fats-manufacturing/RawMaterialIntake)
+    (:to :oils-fats-manufacturing/ManufacturingBatch)
+    (:foreign-key :oils-fats-manufacturing/intakeId))
+
+  (relation :oils-fats-manufacturing/governorGatesAction
+    (:from :oils-fats-manufacturing/GovernorDecision)
+    (:to :oils-fats-manufacturing/ManufacturingBatch)
+    (:foreign-key :oils-fats-manufacturing/decisionId))
+
+  (action :oils-fats-manufacturing/log-batch-intake
+    (:target :oils-fats-manufacturing/ManufacturingBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new manufacturing batch record from raw material intake data, gated by the governor."))
+
+  (action :oils-fats-manufacturing/record-quality-assay
+    (:target :oils-fats-manufacturing/QualityAssay)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log a new FFA/PV/moisture assay result against a manufacturing batch."))
+
+  (action :oils-fats-manufacturing/dispatch-shipment
+    (:target :oils-fats-manufacturing/ShipmentOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a shipment order as dispatched and trigger logistics tracking."))
+
+  (action :oils-fats-manufacturing/approve-governor-decision
+    (:target :oils-fats-manufacturing/GovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record the independent governor's approval of a gated manufacturing action."))
+
+  (action :oils-fats-manufacturing/flag-equipment-maintenance
+    (:target :oils-fats-manufacturing/ExtractionEquipment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark an extraction or refining machine as requiring maintenance and update its operational status."))
+
+)
