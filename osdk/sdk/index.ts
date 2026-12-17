@@ -1,22 +1,16 @@
-export {
-  approveGovernorDecision,
-  dispatchShipment,
-  flagEquipmentMaintenance,
-  logBatchIntake,
-  recordQualityAssay,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  ExtractionEquipment,
-  GovernorDecision,
-  ManufacturingBatch,
-  QualityAssay,
-  RawMaterialIntake,
-  ShipmentOrder,
+  RepositoryAnchor,
+  Isic1040ConceptNode,
+  Isic1040CrosswalkEdge,
+  Isic1040Receipt,
+  Isic1040SchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
