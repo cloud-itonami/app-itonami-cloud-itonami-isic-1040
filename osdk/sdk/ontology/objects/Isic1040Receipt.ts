@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ManufacturingBatch } from './ManufacturingBatch.js';
+import type { Isic1040SchemeEntry } from './Isic1040SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ExtractionEquipment {
+export namespace Isic1040Receipt {
   export type PropertyKeys =
-    | 'batchId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'equipmentId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOperational'
-    | 'lastMaintenanceAt'
-    | 'machineType'
-    | 'roboticsSafetyClass'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly batch: $SingleLinkAccessor<ManufacturingBatch>;
+    readonly schemeEntry: $SingleLinkAccessor<Isic1040SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BatchId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly batchId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +58,6 @@ export namespace ExtractionEquipment {
     /**
      *   property status: active
      *
-     *   display name: 'EquipmentId'
-     */
-    readonly equipmentId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +70,39 @@ export namespace ExtractionEquipment {
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isOperational: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastMaintenanceAt'
+     *   display name: 'ReceiptId'
      */
-    readonly lastMaintenanceAt: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'MachineType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly machineType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RoboticsSafetyClass'
+     *   display name: 'RootCid'
      */
-    readonly roboticsSafetyClass: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace ExtractionEquipment {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ExtractionEquipment, ExtractionEquipment.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isic1040Receipt, Isic1040Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ExtractionEquipment.Props = keyof ExtractionEquipment.Props,
-  > = $Osdk.Instance<ExtractionEquipment, OPTIONS, K>;
+    K extends keyof Isic1040Receipt.Props = keyof Isic1040Receipt.Props,
+  > = $Osdk.Instance<Isic1040Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ExtractionEquipment.Props = keyof ExtractionEquipment.Props,
+    K extends keyof Isic1040Receipt.Props = keyof Isic1040Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ExtractionEquipment extends $ObjectTypeDefinition {
+export interface Isic1040Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ExtractionEquipment';
-  primaryKeyApiName: 'equipmentId';
+  apiName: 'Isic1040Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ExtractionEquipment.ObjectSet;
-    props: ExtractionEquipment.Props;
-    linksType: ExtractionEquipment.Links;
-    strictProps: ExtractionEquipment.StrictProps;
-    requiredProps: 'equipmentId';
-    apiName: 'ExtractionEquipment';
-    description: 'A physical extraction or refining machine in the manufacturing facility, controlled by robots under safety classes.';
-    displayName: 'Extraction Equipment';
+    objectSet: Isic1040Receipt.ObjectSet;
+    props: Isic1040Receipt.Props;
+    linksType: Isic1040Receipt.Links;
+    strictProps: Isic1040Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isic1040Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISIC-1040.';
+    displayName: 'ISIC-1040 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,24 @@ export interface ExtractionEquipment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      batch: $ObjectMetadata.Link<ManufacturingBatch, false>;
+      schemeEntry: $ObjectMetadata.Link<Isic1040SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'equipmentId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BatchId'
+       *   display name: 'CanonicalTargetId'
        */
-      batchId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +193,6 @@ export interface ExtractionEquipment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EquipmentId'
-       */
-      equipmentId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +205,39 @@ export interface ExtractionEquipment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
+       *   display name: 'OntologyVerificationState'
        */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastMaintenanceAt'
+       *   display name: 'ReceiptId'
        */
-      lastMaintenanceAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MachineType'
+       *   display name: 'RepositoryAnchorId'
        */
-      machineType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RoboticsSafetyClass'
+       *   display name: 'RootCid'
        */
-      roboticsSafetyClass: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface ExtractionEquipment extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ExtractionEquipment';
+    rid: 'ri.Isic1040Receipt';
     status: 'ACTIVE';
-    titleProperty: 'equipmentId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ExtractionEquipment = {
+export const Isic1040Receipt = {
   type: 'object',
-  apiName: 'ExtractionEquipment',
+  apiName: 'Isic1040Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'equipmentId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ExtractionEquipment',
+    rid: 'ri.Isic1040Receipt',
   },
-} satisfies ExtractionEquipment & { internalDoNotUseMetadata: { rid: string } } as ExtractionEquipment;
+} satisfies Isic1040Receipt & { internalDoNotUseMetadata: { rid: string } } as Isic1040Receipt;

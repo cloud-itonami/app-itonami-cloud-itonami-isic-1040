@@ -1,6 +1,6 @@
-export { ExtractionEquipment } from './objects/ExtractionEquipment.js';
-export { GovernorDecision } from './objects/GovernorDecision.js';
-export { ManufacturingBatch } from './objects/ManufacturingBatch.js';
-export { QualityAssay } from './objects/QualityAssay.js';
-export { RawMaterialIntake } from './objects/RawMaterialIntake.js';
-export { ShipmentOrder } from './objects/ShipmentOrder.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Isic1040ConceptNode } from './objects/Isic1040ConceptNode.js';
+export { Isic1040CrosswalkEdge } from './objects/Isic1040CrosswalkEdge.js';
+export { Isic1040Receipt } from './objects/Isic1040Receipt.js';
+export { Isic1040SchemeEntry } from './objects/Isic1040SchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
